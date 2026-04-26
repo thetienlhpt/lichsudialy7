@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập HKII - Lịch Sử & Địa Lí 7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        
+        :root {
+            --brand-blue: #2563eb;
+            --brand-yellow: #fbbf24;
+            --brand-white: #ffffff;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+            border-radius: 24px;
+        }
+
+        .btn-primary {
+            background: var(--brand-blue);
+            box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.39);
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+
+        .option-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid #f1f5f9;
+        }
+
+        .option-card:active {
+            transform: scale(0.98);
+        }
+
+        .option-card.correct {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+            color: #166534;
+        }
+
+        .option-card.wrong {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #991b1b;
+        }
+
+        .progress-container {
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--brand-yellow), #f59e0b);
+            transition: width 0.4s ease;
+        }
+
+        /* Tương thích bảng trên mobile */
+        .table-container {
+            -webkit-overflow-scrolling: touch;
+            overflow-x: auto;
+        }
+
+        /* Hiệu ứng mượt khi đổi câu */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hiệu ứng rung khi sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        /* Hiệu ứng chớp chớp đáp án đúng */
+        @keyframes flashCorrect {
+            0%, 100% { background-color: #dcfce7; border-color: #22c55e; }
+            50% { background-color: #86efac; border-color: #16a34a; transform: scale(1.02); }
+        }
+        .flash-correct { animation: flashCorrect 1s infinite ease-in-out; z-index: 10; position: relative; }
+
+        .score-ring {
+            transition: stroke-dashoffset 1s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-lg">
+        
+        <!-- Màn hình bắt đầu -->
+        <div id="start-screen" class="glass-card p-8 text-center fade-in">
+            <div class="relative w-32 h-32 mx-auto mb-6 hover:scale-105 transition-transform duration-300">
+                <div class="absolute inset-0 bg-blue-500 rounded-full blur-xl opacity-30 animate-pulse"></div>
+                <div class="relative bg-white rounded-full flex items-center justify-center w-full h-full shadow-2xl border-4 border-blue-500">
+                    <span class="text-5xl">🚀</span>
+                </div>
+            </div>
+            <h1 class="text-3xl font-extrabold text-blue-900 mb-2 uppercase tracking-tight drop-shadow-sm">CHINH PHỤC HKII</h1>
+            <p class="text-blue-600 font-bold mb-6 flex items-center justify-center gap-2">
+                <span>⚔️</span> Lịch Sử & Địa Lí 7 <span>🗺️</span>
+            </p>
+            
+            <div class="bg-slate-100 border-2 border-slate-200 rounded-2xl p-4 mb-8 text-sm text-slate-700 font-medium shadow-inner">
+                <p class="flex items-center justify-center gap-2"><span>🎯</span> <b>18 Nhiệm vụ</b> (Trắc nghiệm & Tự luận)</p>
+                <p class="flex items-center justify-center gap-2 mt-1"><span>🏫</span> Trường THCS Hùng Vương</p>
+            </div>
+
+            <button onclick="startQuiz()" class="btn-primary w-full text-white py-4 rounded-2xl font-black text-lg mb-6 flex items-center justify-center gap-2 shadow-blue-500/50 hover:shadow-blue-500/80">
+                BẮT ĐẦU CHIẾN DỊCH 🎮
+            </button>
+
+            <p class="text-[11px] italic text-slate-400 mt-2 font-medium">Thiết kế. Phụ huynh HS lớp 7B</p>
+        </div>
+
+        <!-- Màn hình Quiz -->
+        <div id="quiz-screen" class="hidden space-y-4">
+            <div class="flex items-center justify-between px-2">
+                <span id="progress-text" class="text-sm font-bold text-slate-500 uppercase tracking-widest">Câu 01/18</span>
+                <span id="timer" class="text-sm font-mono font-bold text-blue-600 bg-blue-100 px-3 py-1 rounded-lg">00:00</span>
+            </div>
+            
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar h-full" style="width: 0%"></div>
+            </div>
+
+            <div id="question-container" class="glass-card p-6 min-h-[450px] flex flex-col fade-in">
+                <!-- Nội dung câu hỏi sẽ hiển thị ở đây -->
+            </div>
+        </div>
+
+        <!-- Màn hình kết quả -->
+        <div id="result-screen" class="hidden glass-card p-8 text-center fade-in">
+            <h2 class="text-2xl font-extrabold text-slate-800 mb-6">Kết quả của bạn</h2>
+            
+            <div class="relative w-48 h-48 mx-auto mb-8">
+                <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90">
+                    <circle cx="18" cy="18" r="16" fill="none" stroke="#f1f5f9" stroke-width="3"></circle>
+                    <circle id="score-ring" cx="18" cy="18" r="16" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="100 100" stroke-dashoffset="100" class="score-ring" stroke-linecap="round"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="score-display" class="text-5xl font-extrabold text-blue-600">0</span>
+                    <span class="text-slate-400 font-bold uppercase text-xs">Điểm</span>
+                </div>
+            </div>
+
+            <div id="feedback-box" class="mb-8 p-4 rounded-2xl bg-slate-50 text-slate-700 font-medium leading-relaxed border-2 border-slate-100">
+                <!-- Nhận xét -->
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-8">
+                <div class="bg-green-50 p-4 rounded-2xl border-2 border-green-100 shadow-sm">
+                    <p class="text-xs font-bold text-green-600 uppercase flex justify-center items-center gap-1"><span>✅</span> Đúng</p>
+                    <p id="res-correct" class="text-3xl font-black text-green-600 mt-1">0</p>
+                </div>
+                <div class="bg-red-50 p-4 rounded-2xl border-2 border-red-100 shadow-sm">
+                    <p class="text-xs font-bold text-red-500 uppercase flex justify-center items-center gap-1"><span>❌</span> Sai</p>
+                    <p id="res-wrong" class="text-3xl font-black text-red-500 mt-1">0</p>
+                </div>
+            </div>
+
+            <button onclick="restartQuiz()" class="w-full bg-slate-800 text-white py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-slate-900 transition shadow-lg hover:shadow-xl">
+                <span class="text-xl">🔄</span> LÀM LẠI TỪ ĐẦU
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSfx(correct) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (correct) {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            } else {
+                // Tiếng chuông báo lỗi Buzzer
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            }
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+        const originalQuestions = [
+            { id: 1, type: 'mcq', question: 'Việc giáo dục cộng đồng địa phương về bảo vệ rừng Amazon có ý nghĩa chủ yếu là:', options: ['Tăng sản lượng khai thác.', 'Thay đổi nhận thức và hành vi khai thác rừng.', 'Giảm diện tích rừng.', 'Tăng tốc độ đô thị hóa.'], answer: 1 },
+            { id: 2, type: 'mcq', question: 'Nguyên nhân chủ yếu làm cho sinh vật ở châu Đại Dương có tính đặc hữu cao là:', options: ['Khí hậu phân hóa đa dạng.', 'Diện tích nhỏ.', 'Vị trí biệt lập giữa đại dương.', 'Ít chịu tác động của con người.'], answer: 2 },
+            { id: 3, type: 'mcq', question: 'Lục địa Ô-xtrây-li-a trải dài từ khoảng vĩ tuyến bao nhiêu?', options: ['20°N đến khoảng 39°N', '10°N đến khoảng 89°B', '10°B đến khoảng 39°N', '10°N đến khoảng 39°N'], answer: 3 },
+            { id: 4, type: 'mcq', question: 'Sự kiện Lý Chiêu Hoàng nhường ngôi cho Trần Cảnh đã dẫn đến điều gì?', options: ['Nhà Lý suy yếu nghiêm trọng, họ Trần thâu tóm quyền lực.', 'Vua Lý Chiêu Hoàng và Trần Thái Tông cùng trị vì đất nước.', 'Nhà Lý phải dựa vào thế lực của họ Trần để duy trì quyền lực.', 'Nhà Lý kết thúc 216 năm tồn tại, thời đại nhà Trần bắt đầu.'], answer: 3 },
+            { id: 5, type: 'mcq', question: 'Địa danh lịch sử nào được đề cập đến trong câu đố: "Sông nào nổi sóng bạc đầu, Ba phen cọc gỗ đâm tàu xâm lăng?"', options: ['Sông Như Nguyệt.', 'Sông Thu Bồn.', 'Sông Bạch Đằng.', 'Sông Bến Hải.'], answer: 2 },
+            { id: 6, type: 'mcq', question: 'Cuộc kháng chiến chống quân Nam Hán của Ngô Quyền (938), chống quân Tống thời Tiền Lê (981) và chống quân Nguyên thời Trần (1287 - 1288) có điểm chung nào?', options: ['Bố trí trận địa mai phục và giành được chiến thắng lớn trên sông Bạch Đằng.', 'Thực hiện kế sách "vườn không nhà trống" gây cho quân địch nhiều khó khăn.', 'Xây dựng phòng tuyến quân sự trên sông Như Nguyệt để chặn đánh giặc.', 'Chủ động tấn công trước để phòng vệ và chặn sức mạnh của quân địch.'], answer: 0 },
+            { id: 7, type: 'mcq', question: 'Kế sách nào đã được nhà Trần sử dụng trong cả 3 lần kháng chiến chống quân Mông - Nguyên (thế kỷ XIII)?', options: ['Vườn không nhà trống.', 'Tiên phát chế nhân.', 'Vây thành, diệt viện.', 'Đóng cọc trên sông Bạch Đằng.'], answer: 0 },
+            { id: 8, type: 'mcq', question: 'Châu Đại Dương nằm giữa hai đại dương nào?', options: ['Thái Bình Dương và Ấn Độ Dương.', 'Ấn Độ Dương và Đại Tây Dương.', 'Đại Tây Dương và Bắc Băng Dương.', 'Bắc Băng Dương và Thái Bình Dương.'], answer: 0 },
+            { id: 9, type: 'mcq', question: 'Tổng diện tích của châu Đại Dương là bao nhiêu?', options: ['8 triệu km²', '8,9 triệu km²', '9,7 triệu km²', '8,5 triệu km²'], answer: 1 },
+            { id: 10, type: 'mcq', question: 'Châu Đại Dương phần lớn diện tích nằm ở bán cầu nào?', options: ['Bán cầu Bắc', 'Bán cầu Tây', 'Bán cầu Nam', 'Bán cầu Đông'], answer: 2 },
+            { id: 11, type: 'mcq', question: 'Địa hình ở Niu-di-len và chuỗi đảo Mê-la-nê-di chủ yếu là gì?', options: ['Núi lửa', 'San hô', 'Đồng bằng', 'Núi cao'], answer: 0 },
+            { id: 12, type: 'short', question: 'Thành lập nhà nước Liên bang Ô-xtrây-li-a năm nào?', answer: '1901' },
+            { id: 13, type: 'short', question: 'Các đảo châu Đại Dương được gọi là "thiên đường xanh" là do phần lớn lãnh thổ là?', answer: 'rừng, cây công nghiệp dài ngày' },
+            { id: 14, type: 'short', question: 'Theo em "Đại Ngu" có nghĩa là gì?', answer: 'yên vui thái bình' },
+            { id: 15, type: 'short', question: 'Điểm khác nhau cơ bản giữa đường lối kháng chiến của nhà Hồ so với nhà Trần là gì?', answer: 'thiên về phòng thủ bị động' },
+            { id: 16, type: 'short', question: 'Tổ chức bộ máy nhà nước thời Trần so với triều trước như thế nào?', answer: 'Tổ chức quy củ đầy đủ hơn' },
+            { id: 17, type: 'tf', question: 'Trong các phát biểu sau đâu là phát biểu đúng, đâu là phát biểu sai khi nói về phương thức khai thác và sử dụng tài nguyên khoáng sản của Ô-xtrây-li-a?', subQuestions: [
+                { text: 'Than đá đứng thứ hai thế giới, sau Việt Nam.', answer: false },
+                { text: 'Than đá dẫn đầu thế giới.', answer: true },
+                { text: 'Bô-xít dẫn đầu thế giới.', answer: false },
+                { text: 'U-ra-ni-um, ni-ken và chì dẫn đầu thế giới.', answer: true }
+            ]},
+            { id: 18, type: 'tf', question: 'Trong các đặc điểm sau, đâu là ý đúng, đâu là ý sai khi nói về những cải cách của Hồ Quý Ly về văn hóa, giáo dục:', subQuestions: [
+                { text: 'Dùng chữ Nôm để chấn hưng văn hóa dân tộc.', answer: true },
+                { text: 'Chính sách hạn điền, hạn nô.', answer: false },
+                { text: 'Ban hành tiền giấy thay cho tiền đồng.', answer: false },
+                { text: 'Sửa đổi chế độ thi cử, học tập.', answer: true }
+            ]}
+        ];
+
+        let questions = [...originalQuestions];
+        let currentIndex = 0;
+        let score = 0;
+        let startTime;
+        let timerInt;
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            currentIndex = 0;
+            score = 0;
+            startTime = Date.now();
+            updateTimer();
+            timerInt = setInterval(updateTimer, 1000);
+            renderQuestion();
+        }
+
+        function updateTimer() {
+            const diff = Math.floor((Date.now() - startTime) / 1000);
+            const m = Math.floor(diff / 60).toString().padStart(2, '0');
+            const s = (diff % 60).toString().padStart(2, '0');
+            document.getElementById('timer').innerText = `${m}:${s}`;
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            const container = document.getElementById('question-container');
+            const progress = ((currentIndex + 1) / questions.length) * 100;
+            
+            document.getElementById('progress-text').innerText = `Câu ${String(currentIndex + 1).padStart(2, '0')}/${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            container.innerHTML = `<div class="flex-1 fade-in">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="inline-flex items-center gap-1 bg-yellow-400 text-yellow-900 text-xs font-black px-3 py-1.5 rounded-lg uppercase tracking-tighter shadow-sm">
+                        ⚡ Lịch Sử & Địa Lí 7
+                    </span>
+                    <span class="bg-blue-100 text-blue-700 px-2 py-1.5 rounded-lg text-xs font-bold shadow-sm border border-blue-200">
+                        Nhiệm vụ ${currentIndex + 1}
+                    </span>
+                </div>
+                <h3 class="text-xl font-black text-blue-900 leading-snug mb-8 drop-shadow-sm flex items-start gap-2">
+                    <span class="text-2xl mt-[-2px] drop-shadow-md">🎯</span>
+                    <span>${q.question}</span>
+                </h3>
+                <div id="options-area" class="space-y-3"></div>
+                <div id="next-btn-container" class="hidden mt-6 fade-in">
+                    <button onclick="next()" class="w-full bg-yellow-400 text-yellow-900 py-4 rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg hover:bg-yellow-300 transition">
+                        TIẾP THEO ⏭️
+                    </button>
+                </div>
+            </div>`;
+
+            const area = document.getElementById('options-area');
+
+            if (q.type === 'mcq') {
+                q.options.forEach((opt, i) => {
+                    area.innerHTML += `
+                        <button onclick="checkMCQ(${i})" class="option-card w-full p-4 rounded-2xl text-left font-bold flex items-center gap-4 bg-white shadow-sm hover:shadow-md hover:border-blue-300">
+                            <span class="flex-shrink-0 w-10 h-10 rounded-full bg-blue-50 border-2 border-blue-100 flex items-center justify-center text-sm font-black text-blue-700 shadow-inner">${String.fromCharCode(65+i)}</span>
+                            <span class="text-sm text-slate-700">${opt}</span>
+                        </button>
+                    `;
+                });
+            } else if (q.type === 'short') {
+                area.innerHTML = `
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-4 flex items-center text-xl">✍️</span>
+                        <input type="text" id="short-input" class="w-full pl-12 pr-4 py-4 border-2 border-slate-200 rounded-2xl outline-none focus:border-blue-500 transition text-base font-bold text-blue-900 placeholder-slate-400 shadow-inner bg-slate-50 focus:bg-white" placeholder="Nhập đáp án của bạn...">
+                    </div>
+                    <div id="short-feedback" class="hidden mt-3 text-sm text-center"></div>
+                    <button id="submit-btn" onclick="checkShort()" class="btn-primary w-full text-white py-4 rounded-2xl font-black mt-4 flex items-center justify-center gap-2 shadow-blue-500/50 hover:shadow-blue-500/80">
+                        XÁC NHẬN 🚀
+                    </button>
+                `;
+                document.getElementById('short-input').addEventListener('keypress', e => { if(e.key === 'Enter') checkShort(); });
+            } else if (q.type === 'tf') {
+                let tableHtml = `<div class="table-container rounded-2xl border-2 border-slate-200 overflow-hidden shadow-sm bg-white">
+                    <table class="w-full text-xs">
+                        <thead class="bg-slate-100 text-blue-900 border-b-2 border-slate-200">
+                            <tr><th class="p-3 text-left font-black uppercase tracking-wider">📋 Nội dung</th><th class="p-3 text-center w-28 font-black uppercase tracking-wider">Chọn</th></tr>
+                        </thead>
+                        <tbody>`;
+                q.subQuestions.forEach((sub, i) => {
+                    tableHtml += `<tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors" id="tf-row-${i}">
+                        <td class="p-3 font-bold text-slate-700">${sub.text}</td>
+                        <td class="p-3 text-center align-middle">
+                            <div class="flex gap-2 justify-center">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="tf-${i}" value="true" class="peer hidden">
+                                    <div class="w-9 h-9 flex items-center justify-center rounded-xl bg-white border-2 border-slate-200 peer-checked:bg-blue-500 peer-checked:border-blue-600 peer-checked:text-white peer-disabled:opacity-70 font-black text-slate-400 transition-all shadow-sm hover:border-blue-300">Đ</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="tf-${i}" value="false" class="peer hidden">
+                                    <div class="w-9 h-9 flex items-center justify-center rounded-xl bg-white border-2 border-slate-200 peer-checked:bg-blue-500 peer-checked:border-blue-600 peer-checked:text-white peer-disabled:opacity-70 font-black text-slate-400 transition-all shadow-sm hover:border-blue-300">S</div>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>`;
+                });
+                tableHtml += `</tbody></table></div>
+                <button id="submit-btn" onclick="checkTF()" class="btn-primary w-full text-white py-4 rounded-2xl font-black mt-6 flex items-center justify-center gap-2 shadow-blue-500/50 hover:shadow-blue-500/80">
+                    CHỐT ĐÁP ÁN 🛡️
+                </button>`;
+                area.innerHTML = tableHtml;
+            }
+        }
+
+        function checkMCQ(i) {
+            const q = questions[currentIndex];
+            const btns = document.querySelectorAll('.option-card');
+            btns.forEach(b => b.disabled = true);
+
+            if (i === q.answer) {
+                btns[i].classList.add('correct');
+                playSfx(true);
+                score++;
+            } else {
+                btns[i].classList.add('wrong', 'shake');
+                btns[q.answer].classList.remove('hover:shadow-md');
+                btns[q.answer].classList.add('correct', 'flash-correct', 'shadow-lg');
+                playSfx(false);
+            }
+            document.getElementById('next-btn-container').classList.remove('hidden');
+        }
+
+        function checkShort() {
+            const input = document.getElementById('short-input');
+            const btn = document.getElementById('submit-btn');
+            const feedback = document.getElementById('short-feedback');
+            if (btn && btn.disabled) return;
+
+            const val = input.value.trim().toLowerCase();
+            const q = questions[currentIndex];
+            if (!val) return;
+
+            if (btn) btn.disabled = true;
+            input.disabled = true;
+
+            if (val.includes(q.answer.toLowerCase())) {
+                input.classList.add('border-green-500', 'bg-green-50');
+                if(feedback) {
+                    feedback.innerHTML = '✅ Tuyệt vời! Bạn đã trả lời đúng!';
+                    feedback.classList.add('text-green-600', 'font-black');
+                    feedback.classList.remove('hidden');
+                }
+                playSfx(true);
+                score++;
+            } else {
+                input.classList.add('border-red-500', 'bg-red-50', 'shake');
+                if(feedback) {
+                    feedback.innerHTML = `❌ Sai rồi! Đáp án đúng: <div class="flash-correct inline-block px-3 py-1 mt-2 text-green-800 font-black rounded-lg border-2 border-green-500 shadow">${q.answer}</div>`;
+                    feedback.classList.add('text-red-500', 'font-bold');
+                    feedback.classList.remove('hidden');
+                }
+                playSfx(false);
+            }
+            if (btn) btn.classList.add('hidden');
+            document.getElementById('next-btn-container').classList.remove('hidden');
+        }
+
+        function checkTF() {
+            const q = questions[currentIndex];
+            let correctCount = 0;
+            let answered = 0;
+            const btn = document.getElementById('submit-btn');
+            if (btn && btn.disabled) return;
+            
+            q.subQuestions.forEach((sub, i) => {
+                const selected = document.querySelector(`input[name="tf-${i}"]:checked`);
+                if(selected) {
+                    answered++;
+                    if((selected.value === "true") === sub.answer) correctCount++;
+                }
+            });
+
+            if(answered < q.subQuestions.length) return;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('hidden');
+            }
+
+            q.subQuestions.forEach((sub, i) => {
+                const selected = document.querySelector(`input[name="tf-${i}"]:checked`);
+                const isCorrect = (selected.value === "true") === sub.answer;
+                
+                document.querySelectorAll(`input[name="tf-${i}"]`).forEach(el => el.disabled = true);
+                const row = document.getElementById(`tf-row-${i}`);
+                const cell = selected.closest('td');
+                
+                if (!isCorrect) {
+                    row.classList.add('bg-red-50', 'shake');
+                    selected.nextElementSibling.classList.add('!bg-red-500', '!border-red-600');
+                    const correctText = sub.answer ? 'Đúng' : 'Sai';
+                    cell.innerHTML += `<div class="text-green-800 font-black mt-2 flash-correct rounded px-2 py-1 text-[10px] uppercase border-2 border-green-500 shadow mx-auto w-max bg-white">Đ.Án: ${correctText}</div>`;
+                } else {
+                    row.classList.add('bg-green-50');
+                    selected.nextElementSibling.classList.add('!bg-green-500', '!border-green-600');
+                }
+            });
+
+            if(correctCount === q.subQuestions.length) {
+                playSfx(true);
+                score++;
+            } else {
+                playSfx(false);
+            }
+            document.getElementById('next-btn-container').classList.remove('hidden');
+        }
+
+        function next() {
+            currentIndex++;
+            if (currentIndex < questions.length) renderQuestion();
+            else showResult();
+        }
+
+        function showResult() {
+            clearInterval(timerInt);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const percent = (score / questions.length) * 100;
+            document.getElementById('score-display').innerText = score;
+            document.getElementById('res-correct').innerText = score;
+            document.getElementById('res-wrong').innerText = questions.length - score;
+            
+            // Cập nhật vòng điểm
+            const offset = 100 - percent;
+            document.getElementById('score-ring').style.strokeDashoffset = offset;
+
+            let fb = "";
+            if(percent === 100) fb = "🏆 Tuyệt vời! Bạn là một thiên tài Lịch sử và Địa lý. Sẵn sàng đi thi rồi đấy!";
+            else if(percent >= 80) fb = "🌟 Rất tốt! Bạn nắm rất vững kiến thức. Chỉ cần cẩn thận một chút nữa thôi.";
+            else if(percent >= 50) fb = "📚 Khá ổn. Bạn nên xem lại một số câu trả lời sai để chắc chắn hơn nhé.";
+            else fb = "🌱 Đừng buồn nhé! Hãy làm lại bài tập này vài lần nữa, bạn sẽ ghi nhớ tốt hơn.";
+            
+            document.getElementById('feedback-box').innerText = fb;
+        }
+
+        function restartQuiz() {
+            questions = shuffle([...originalQuestions]);
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
